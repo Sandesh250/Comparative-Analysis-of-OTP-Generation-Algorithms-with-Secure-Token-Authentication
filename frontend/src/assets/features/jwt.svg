@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600">
+  <defs>
+    <linearGradient id="feat6-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ec4899" />
+      <stop offset="100%" stop-color="#831843" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="30" fill="url(#feat6-grad)"/>
+  <!-- JWT Coin -->
+  <circle cx="200" cy="140" r="60" fill="none" stroke="#ffffff" stroke-width="8"/>
+  <circle cx="200" cy="140" r="45" fill="none" stroke="#fbcfe8" stroke-width="4" stroke-dasharray="10 10"/>
+  <text x="200" y="148" fill="#ffffff" font-family="'Geist', sans-serif" font-weight="black" font-size="24" text-anchor="middle">JWT</text>
+  
+  <text x="200" y="270" fill="#ffffff" font-family="'Geist', sans-serif" font-weight="bold" font-size="20" text-anchor="middle">JWT VERIFICATION</text>
+</svg>

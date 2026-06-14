@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600">
+  <defs>
+    <linearGradient id="feat3-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#065f46" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="30" fill="url(#feat3-grad)"/>
+  <!-- Shield Path -->
+  <path d="M200 60 C240 60 280 80 280 130 C280 200 200 240 200 240 C200 240 120 200 120 130 C120 80 160 60 200 60 Z" fill="#ffffff"/>
+  <!-- Inner checkmark -->
+  <path d="M170 145 L190 165 L230 125" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="270" fill="#ffffff" font-family="'Geist', sans-serif" font-weight="bold" font-size="20" text-anchor="middle">SECURITY ANALYSIS</text>
+</svg>

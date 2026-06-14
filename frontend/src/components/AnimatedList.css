@@ -1,0 +1,61 @@
+.al-scroll-list-container {
+  position: relative;
+  width: 100%;
+}
+
+.al-scroll-list {
+  max-height: 520px;
+  overflow-y: auto;
+  padding: 4px 4px 8px;
+}
+
+/* Light theme scrollbar */
+.al-scroll-list::-webkit-scrollbar {
+  width: 6px;
+}
+.al-scroll-list::-webkit-scrollbar-track {
+  background: #f2f3fd;
+  border-radius: 99px;
+}
+.al-scroll-list::-webkit-scrollbar-thumb {
+  background: #c2c6d6;
+  border-radius: 99px;
+}
+.al-scroll-list::-webkit-scrollbar-thumb:hover {
+  background: #0058be;
+}
+
+.al-no-scrollbar::-webkit-scrollbar { display: none; }
+.al-no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.al-item {
+  padding: 14px 18px;
+  background: #f9f9ff;
+  border: 1px solid #e1e2ec;
+  border-radius: 12px;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.al-item.al-selected {
+  background: #eef5ff;
+  border-color: rgba(0, 88, 190, 0.3);
+  box-shadow: 0 2px 12px rgba(0, 88, 190, 0.08);
+}
+
+.al-top-gradient {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 48px;
+  background: linear-gradient(to bottom, #ffffff, transparent);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.al-bottom-gradient {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 80px;
+  background: linear-gradient(to top, #ffffff, transparent);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}

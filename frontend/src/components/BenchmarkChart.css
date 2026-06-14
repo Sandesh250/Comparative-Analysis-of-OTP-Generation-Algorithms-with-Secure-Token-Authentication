@@ -1,0 +1,177 @@
+.chart-container-3d {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background: #ffffff;
+  border: 1px solid #e1e2ec;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px 24px 16px 24px;
+  overflow: visible;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+  margin-bottom: 24px;
+}
+
+.chart-title-3d {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #191b23;
+  margin: 0;
+  font-family: "Geist", "Inter", sans-serif;
+}
+
+.chart-subtitle-3d {
+  position: absolute;
+  top: 42px;
+  left: 24px;
+  font-size: 11px;
+  color: #727785;
+}
+
+.chart-scene-3d {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 240px;
+  width: calc(100% - 90px);
+  margin-left: 90px;
+  position: relative;
+  overflow: visible;
+  padding-bottom: 24px;
+}
+
+/* Y-Axis Styling */
+.chart-yaxis-3d {
+  position: absolute;
+  left: 20px;
+  bottom: 48px;
+  width: 70px;
+  height: 216px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  border-right: 1.5px dashed #e1e2ec;
+  padding-right: 12px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chart-yaxis-tick {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  color: #727785;
+}
+
+/* Background Grid Lines */
+.chart-grid-lines-3d {
+  position: absolute;
+  left: 90px;
+  right: 20px;
+  bottom: 48px;
+  height: 216px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.chart-grid-line {
+  width: 100%;
+  border-top: 1px dashed #f1f2f6;
+}
+
+/* 3D Bar wrapper */
+.bar-3d-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  z-index: 2;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+/* 3D perspective viewport for a single bar */
+.bar-3d-viewport {
+  perspective: 800px;
+  perspective-origin: 50% 50px;
+  width: 60px;
+  height: calc(100% - 30px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+}
+
+/* The actual 3D cuboid */
+.bar-3d-box {
+  position: relative;
+  width: 36px;
+  transform-style: preserve-3d;
+  transform: rotateX(-15deg) rotateY(20deg);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), height 1s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform, height;
+}
+
+/* 3D Face styling */
+.bar-3d-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  box-sizing: border-box;
+  backface-visibility: visible;
+}
+
+/* Front Face */
+.bar-3d-face-front {
+  height: 100%;
+  transform: rotateY(0deg) translateZ(18px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Right Face */
+.bar-3d-face-right {
+  height: 100%;
+  transform: rotateY(90deg) translateZ(18px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Top Face */
+.bar-3d-face-top {
+  height: 36px;
+  transform: rotateX(90deg) translateZ(18px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Hover effects */
+.bar-3d-wrapper:hover .bar-3d-box {
+  transform: rotateX(-15deg) rotateY(20deg) translateZ(15px);
+  filter: brightness(105%);
+}
+
+.bar-3d-label {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #191b23;
+  text-align: center;
+}
+
+.bar-3d-value {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  color: #727785;
+  margin-top: 1px;
+}

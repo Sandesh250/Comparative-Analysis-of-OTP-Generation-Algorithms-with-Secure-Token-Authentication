@@ -1,0 +1,8 @@
+.scroll-reveal-container {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.scroll-reveal-text {
+  will-change: transform, opacity, filter;
+}

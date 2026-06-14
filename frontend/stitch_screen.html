@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RVCE SecureToken | Advanced OTP Systems</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Geist:wght@600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .gradient-button {
+            background: linear-gradient(135deg, #0058be 0%, #4648d4 100%);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .gradient-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 88, 190, 0.3);
+        }
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite ease-in-out;
+        }
+        
+        /* ScrollStack Styles */
+        .scroll-stack-container {
+            position: relative;
+            width: 100%;
+        }
+        .scroll-stack-item {
+            position: sticky;
+            top: 15vh;
+            width: 100%;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            will-change: transform, opacity;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "surface-container-lowest": "#ffffff",
+                "primary-container": "#2170e4",
+                "inverse-on-surface": "#eff0fa",
+                "tertiary-container": "#007cb1",
+                "surface-tint": "#005ac2",
+                "secondary-container": "#6063ee",
+                "on-secondary-container": "#fffbff",
+                "on-error": "#ffffff",
+                "error-container": "#ffdad6",
+                "primary-fixed": "#d8e2ff",
+                "inverse-surface": "#2e3038",
+                "on-background": "#191b23",
+                "tertiary": "#00628d",
+                "tertiary-fixed": "#c9e6ff",
+                "on-primary-fixed": "#001a42",
+                "on-tertiary-fixed": "#001e2f",
+                "surface": "#f9f9ff",
+                "on-surface": "#191b23",
+                "outline-variant": "#c2c6d6",
+                "surface-dim": "#d8d9e3",
+                "surface-bright": "#f9f9ff",
+                "on-surface-variant": "#424754",
+                "tertiary-fixed-dim": "#89ceff",
+                "primary": "#0058be",
+                "background": "#f9f9ff",
+                "error": "#ba1a1a",
+                "on-error-container": "#93000a",
+                "surface-container-high": "#e6e7f2",
+                "secondary-fixed-dim": "#c0c1ff",
+                "on-secondary-fixed-variant": "#2f2ebe",
+                "on-tertiary-container": "#fcfcff",
+                "outline": "#727785",
+                "surface-container": "#ecedf7",
+                "on-secondary-fixed": "#07006c",
+                "inverse-primary": "#adc6ff",
+                "primary-fixed-dim": "#adc6ff",
+                "secondary": "#4648d4",
+                "surface-container-highest": "#e1e2ec",
+                "on-tertiary": "#ffffff",
+                "surface-container-low": "#f2f3fd",
+                "on-secondary": "#ffffff",
+                "on-tertiary-fixed-variant": "#004c6e",
+                "on-primary-fixed-variant": "#004395",
+                "surface-variant": "#e1e2ec",
+                "on-primary-container": "#fefcff",
+                "on-primary": "#ffffff",
+                "secondary-fixed": "#e1e0ff"
+              },
+              "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+              },
+              "spacing": {
+                "xs": "8px",
+                "lg": "40px",
+                "md": "24px",
+                "xl": "64px",
+                "gutter": "24px",
+                "base": "4px",
+                "sm": "16px",
+                "container-max": "1200px"
+              },
+              "fontFamily": {
+                "headline-lg-mobile": ["Geist"],
+                "code-sm": ["JetBrains Mono"],
+                "headline-md": ["Geist"],
+                "headline-lg": ["Geist"],
+                "label-caps": ["Inter"],
+                "body-lg": ["Inter"],
+                "body-md": ["Inter"],
+                "display-lg": ["Geist"]
+              },
+              "fontSize": {
+                "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                "code-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "500"}],
+                "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface selection:bg-primary-fixed">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-surface-container-lowest w-full sticky top-0 z-50 border-b border-outline-variant shadow-sm">
+<nav class="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto transition-all duration-300 ease-in-out">
+<div class="text-headline-md font-headline-md font-bold text-primary">RVCE SecureToken</div>
+<div class="hidden md:flex items-center space-x-lg font-body-md text-body-md">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 transition-colors duration-200" href="#">Algorithms</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Documentation</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Security</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Dashboard</a>
+</div>
+<div class="flex items-center space-x-md">
+<div class="flex items-center space-x-sm">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">account_circle</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">settings</span>
+</div>
+<button class="bg-primary text-on-primary px-sm py-xs rounded-lg font-bold hover:bg-primary-container transition-colors">Logout</button>
+</div>
+</nav>
+</header>
+<!-- Hero Section -->
+<section class="relative h-screen flex flex-col items-center justify-center text-center overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-indigo-100 -z-10"></div>
+<div class="relative z-10 px-gutter max-w-4xl mx-auto flex flex-col items-center">
+<div class="bg-primary/10 backdrop-blur-md p-md rounded-full mb-md"><span class="material-symbols-outlined text-primary text-[48px]" style="font-variation-settings: 'FILL' 1;">lock</span></div>
+<h1 class="font-headline-lg text-[40px] md:text-[64px] font-bold mb-md leading-tight text-primary" id="decrypt-text">Secure Authentication Reimagined</h1>
+<p class="font-body-lg text-on-surface-variant max-w-2xl mb-xl">Comparative Analysis of 6 OTP Generation Algorithms built for the next generation of cryptographic security education.</p>
+<div class="flex flex-col sm:flex-row gap-md">
+<button class="gradient-button text-on-primary font-bold px-xl py-md rounded-lg flex items-center">
+                    Get Started <span class="material-symbols-outlined ml-xs">arrow_forward</span>
+</button>
+<button class="bg-white/50 border border-outline-variant backdrop-blur-sm text-on-surface font-bold px-xl py-md rounded-lg hover:bg-white/80 transition-all">
+                    View on GitHub
+                </button>
+</div>
+</div>
+<div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce-slow">
+<span class="material-symbols-outlined text-primary text-display-lg opacity-50">keyboard_arrow_down</span>
+</div>
+</section>
+<!-- Section 2: What is this? -->
+<section class="bg-surface-container-lowest py-xl">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="max-w-4xl mx-auto scroll-reveal visible">
+<h2 class="font-label-caps text-label-caps text-primary mb-sm uppercase tracking-widest">The Research</h2>
+<p class="font-display-lg text-display-lg text-on-surface leading-snug mb-md">
+                    An educational demonstration of how one-time passwords work across six different cryptographic techniques — from simple modulo arithmetic to HMAC-SHA256 hash chains — with live benchmarking and security analysis.
+                </p>
+</div>
+</div>
+</section>
+<!-- Section 3: ScrollStack Algorithm Cards -->
+<section class="py-xl bg-surface overflow-hidden">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="text-center mb-xl">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Cryptographic Engines</h2>
+<p class="text-on-surface-variant font-body-md">Explore the underlying logic of various OTP implementations in our interactive laboratory.</p>
+</div>
+<!-- ScrollStack Container -->
+<div class="scroll-stack-container" id="scroll-stack">
+<!-- TOTP -->
+<div class="scroll-stack-item">
+<div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl border-l-8 border-l-[#0058be] border border-outline-variant flex flex-col md:flex-row overflow-hidden min-h-[400px]">
+<div class="w-full md:w-[40%] p-md bg-surface-container-lowest border-r border-outline-variant">
+<span class="font-label-caps text-primary bg-primary/10 px-xs py-base rounded uppercase text-[10px] mb-sm inline-block">Standard RFC 6238</span>
+<h3 class="font-headline-lg text-headline-lg mb-md">TOTP</h3>
+<p class="text-on-surface-variant font-body-md mb-md">Time-based One-Time Password.</p>
+<div class="bg-surface-container p-sm rounded-lg font-code-sm text-code-sm text-primary overflow-x-auto">
+<pre>HOTP(K, T) where T = floor((now - T0) / X)</pre>
+</div>
+</div>
+<div class="w-full md:w-[60%] p-md flex flex-col justify-center">
+<div class="space-y-md">
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Security Level</span><span class="text-primary font-bold">95%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-primary h-full" style="width: 95%"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Generation Speed</span><span class="text-primary font-bold">88%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-primary h-full" style="width: 88%"></div></div>
+</div>
+<div class="grid grid-cols-2 gap-md mt-md">
+<div>
+<h4 class="font-label-caps text-primary mb-xs">Pros</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> No counter sync needed</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> Industry standard</li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-error mb-xs">Cons</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Requires precise clock</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Time drift sensitivity</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- HOTP -->
+<div class="scroll-stack-item">
+<div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl border-l-8 border-l-[#4648d4] border border-outline-variant flex flex-col md:flex-row overflow-hidden min-h-[400px]">
+<div class="w-full md:w-[40%] p-md bg-surface-container-lowest border-r border-outline-variant">
+<span class="font-label-caps text-secondary bg-secondary/10 px-xs py-base rounded uppercase text-[10px] mb-sm inline-block">RFC 4226</span>
+<h3 class="font-headline-lg text-headline-lg mb-md">HOTP</h3>
+<p class="text-on-surface-variant font-body-md mb-md">HMAC-based One-Time Password.</p>
+<div class="bg-surface-container p-sm rounded-lg font-code-sm text-code-sm text-secondary overflow-x-auto">
+<pre>Truncate(HMAC-SHA-1(K, C))</pre>
+</div>
+</div>
+<div class="w-full md:w-[60%] p-md flex flex-col justify-center">
+<div class="space-y-md">
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Security Level</span><span class="text-secondary font-bold">90%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-secondary h-full" style="width: 90%"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Generation Speed</span><span class="text-secondary font-bold">92%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-secondary h-full" style="width: 92%"></div></div>
+</div>
+<div class="grid grid-cols-2 gap-md mt-md">
+<div>
+<h4 class="font-label-caps text-secondary mb-xs">Pros</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> Event-based trigger</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> No clock dependency</li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-error mb-xs">Cons</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Counter desync risks</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Static secret storage</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Modulo Math -->
+<div class="scroll-stack-item">
+<div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl border-l-8 border-l-[#ba1a1a] border border-outline-variant flex flex-col md:flex-row overflow-hidden min-h-[400px]">
+<div class="w-full md:w-[40%] p-md bg-surface-container-lowest border-r border-outline-variant">
+<span class="font-label-caps text-error bg-error/10 px-xs py-base rounded uppercase text-[10px] mb-sm inline-block">Legacy Baseline</span>
+<h3 class="font-headline-lg text-headline-lg mb-md">Modulo Math</h3>
+<p class="text-on-surface-variant font-body-md mb-md">Arithmetic sequence generator.</p>
+<div class="bg-surface-container p-sm rounded-lg font-code-sm text-code-sm text-error overflow-x-auto">
+<pre>(Seed * Multiplier + Offset) % 10^6</pre>
+</div>
+</div>
+<div class="w-full md:w-[60%] p-md flex flex-col justify-center">
+<div class="space-y-md">
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Security Level</span><span class="text-error font-bold">45%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-error h-full" style="width: 45%"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Generation Speed</span><span class="text-error font-bold">99%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-error h-full" style="width: 99%"></div></div>
+</div>
+<div class="grid grid-cols-2 gap-md mt-md">
+<div>
+<h4 class="font-label-caps text-error mb-xs">Pros</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> Extremely fast</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> Simple educational logic</li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-error mb-xs">Cons</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Low entropy</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Vulnerable to patterns</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- SHA-256 Chain -->
+<div class="scroll-stack-item">
+<div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl border-l-8 border-l-[#00628d] border border-outline-variant flex flex-col md:flex-row overflow-hidden min-h-[400px]">
+<div class="w-full md:w-[40%] p-md bg-surface-container-lowest border-r border-outline-variant">
+<span class="font-label-caps text-tertiary bg-tertiary/10 px-xs py-base rounded uppercase text-[10px] mb-sm inline-block">High Security</span>
+<h3 class="font-headline-lg text-headline-lg mb-md">SHA-256 Chain</h3>
+<p class="text-on-surface-variant font-body-md mb-md">Iterative hash sequencing.</p>
+<div class="bg-surface-container p-sm rounded-lg font-code-sm text-code-sm text-tertiary overflow-x-auto">
+<pre>Hash(Hash(Seed + Nonce))</pre>
+</div>
+</div>
+<div class="w-full md:w-[60%] p-md flex flex-col justify-center">
+<div class="space-y-md">
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Security Level</span><span class="text-tertiary font-bold">98%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-tertiary h-full" style="width: 98%"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Generation Speed</span><span class="text-tertiary font-bold">75%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-tertiary h-full" style="width: 75%"></div></div>
+</div>
+<div class="grid grid-cols-2 gap-md mt-md">
+<div>
+<h4 class="font-label-caps text-tertiary mb-xs">Pros</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> High collision resistance</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> Forward secrecy</li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-error mb-xs">Cons</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Computation heavy</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Overkill for mobile</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- S/KEY -->
+<div class="scroll-stack-item">
+<div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl border-l-8 border-l-[#b16c00] border border-outline-variant flex flex-col md:flex-row overflow-hidden min-h-[400px]">
+<div class="w-full md:w-[40%] p-md bg-surface-container-lowest border-r border-outline-variant">
+<span class="font-label-caps text-amber-700 bg-amber-100 px-xs py-base rounded uppercase text-[10px] mb-sm inline-block">Classic Bellcore</span>
+<h3 class="font-headline-lg text-headline-lg mb-md">S/KEY</h3>
+<p class="text-on-surface-variant font-body-md mb-md">Reverse hash iteration.</p>
+<div class="bg-surface-container p-sm rounded-lg font-code-sm text-code-sm text-amber-700 overflow-x-auto">
+<pre>P_n = H(P_{n-1})</pre>
+</div>
+</div>
+<div class="w-full md:w-[60%] p-md flex flex-col justify-center">
+<div class="space-y-md">
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Security Level</span><span class="text-amber-600 font-bold">85%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-amber-500 h-full" style="width: 85%"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Generation Speed</span><span class="text-amber-600 font-bold">80%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-amber-500 h-full" style="width: 80%"></div></div>
+</div>
+<div class="grid grid-cols-2 gap-md mt-md">
+<div>
+<h4 class="font-label-caps text-amber-700 mb-xs">Pros</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> One-time seed safety</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> Proven classic tech</li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-error mb-xs">Cons</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Finite list of codes</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Needs periodic re-seed</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- PRNG Tokens -->
+<div class="scroll-stack-item">
+<div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl border-l-8 border-l-[#4648d4] border border-outline-variant flex flex-col md:flex-row overflow-hidden min-h-[400px]">
+<div class="w-full md:w-[40%] p-md bg-surface-container-lowest border-r border-outline-variant">
+<span class="font-label-caps text-indigo-700 bg-indigo-100 px-xs py-base rounded uppercase text-[10px] mb-sm inline-block">Entropy-Based</span>
+<h3 class="font-headline-lg text-headline-lg mb-md">PRNG Tokens</h3>
+<p class="text-on-surface-variant font-body-md mb-md">OS-level random generation.</p>
+<div class="bg-surface-container p-sm rounded-lg font-code-sm text-code-sm text-indigo-700 overflow-x-auto">
+<pre>Crypto.getRandomValues()</pre>
+</div>
+</div>
+<div class="w-full md:w-[60%] p-md flex flex-col justify-center">
+<div class="space-y-md">
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Security Level</span><span class="text-indigo-600 font-bold">92%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full" style="width: 92%"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-xs"><span class="font-label-caps">Generation Speed</span><span class="text-indigo-600 font-bold">95%</span></div>
+<div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden"><div class="bg-indigo-600 h-full" style="width: 95%"></div></div>
+</div>
+<div class="grid grid-cols-2 gap-md mt-md">
+<div>
+<h4 class="font-label-caps text-indigo-700 mb-xs">Pros</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> Hardware entropy source</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-green-500 text-sm mr-xs">check_circle</span> Instant generation</li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-error mb-xs">Cons</h4>
+<ul class="text-sm space-y-xs">
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Hard to replicate/test</li>
+<li class="flex items-start"><span class="material-symbols-outlined text-error text-sm mr-xs">cancel</span> Platform dependent</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Features Grid (Bento Style) -->
+<section class="py-xl bg-surface-container-low">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<div class="bg-white p-md rounded-xl shadow-sm border border-outline-variant">
+<span class="material-symbols-outlined text-primary mb-sm">bolt</span>
+<h4 class="font-headline-md text-headline-md mb-xs">Real-time OTP</h4>
+<p class="text-on-surface-variant">Live visualizers for token expiration and rotation cycles across all algorithms.</p>
+</div>
+<div class="bg-white p-md rounded-xl shadow-sm border border-outline-variant">
+<span class="material-symbols-outlined text-primary mb-sm">monitoring</span>
+<h4 class="font-headline-md text-headline-md mb-xs">Live Benchmarking</h4>
+<p class="text-on-surface-variant">Measure execution time, memory overhead, and computational complexity in real-time.</p>
+</div>
+<div class="bg-white p-md rounded-xl shadow-sm border border-outline-variant">
+<span class="material-symbols-outlined text-primary mb-sm">shield</span>
+<h4 class="font-headline-md text-headline-md mb-xs">Security Analysis</h4>
+<p class="text-on-surface-variant">In-depth vulnerability scoring based on bit-entropy and brute-force resistance.</p>
+</div>
+<div class="bg-white p-md rounded-xl shadow-sm border border-outline-variant">
+<span class="material-symbols-outlined text-primary mb-sm">history_edu</span>
+<h4 class="font-headline-md text-headline-md mb-xs">Audit Logs</h4>
+<p class="text-on-surface-variant">Trace every generation step from seeding to final token output for forensic study.</p>
+</div>
+<div class="bg-white p-md rounded-xl shadow-sm border border-outline-variant">
+<span class="material-symbols-outlined text-primary mb-sm">backup</span>
+<h4 class="font-headline-md text-headline-md mb-xs">Backup Codes</h4>
+<p class="text-on-surface-variant">Deterministic recovery key systems using hierarchical deterministic (HD) wallet logic.</p>
+</div>
+<div class="bg-white p-md rounded-xl shadow-sm border border-outline-variant">
+<span class="material-symbols-outlined text-primary mb-sm">token</span>
+<h4 class="font-headline-md text-headline-md mb-xs">JWT Authentication</h4>
+<p class="text-on-surface-variant">Seamless integration with JSON Web Tokens for cross-platform secure identity.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: CTA Banner -->
+<section class="py-xl px-gutter">
+<div class="max-w-container-max mx-auto relative rounded-3xl overflow-hidden shadow-xl">
+<div class="absolute inset-0 bg-primary opacity-90"></div>
+<div class="absolute inset-0">
+<img class="w-full h-full object-cover" data-alt="High-tech digital server room with cool blue ambient lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNU_6vVdzNcQEyTVatbJ9rCPDoM8rwN_QLs2JJY1XspQL6lQkXVQZcrWd5ZHVJeus_B-bBFe0p1IwJ2Npl15j9PNDgASnKJ_7ZF_R0lqd0IGeNBgT8ZXCTxwpeFm2choISMiDgfMfU-bO0gy13igIk-YGYtFwj5uRJ-q5In0gfDi5FlvYQIyW8P0vp6jTxT0GFFCCKWqr043RzKvP6mFFxlAE4ZbHWlPg6BUPrZJUlMVjZi9MkAsjgyih-keASuRB2W7CY_6hRNmV6"/>
+</div>
+<div class="relative z-10 p-xl flex flex-col md:flex-row items-center justify-between text-white gap-lg">
+<div>
+<h2 class="font-headline-lg text-white text-[32px] md:text-[40px] mb-sm">Ready to test the algorithms?</h2>
+<p class="font-body-lg text-white/80 max-w-lg">Access the full interactive laboratory and start benchmarking your security protocols today.</p>
+</div>
+<button class="bg-white text-primary font-bold px-xl py-md rounded-lg flex items-center whitespace-nowrap hover:bg-primary-container hover:text-white transition-all">
+                    Launch Demo <span class="material-symbols-outlined ml-xs">rocket_launch</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-surface-container-low w-full py-md mt-auto border-t border-outline-variant opacity-80 hover:opacity-100 transition-opacity">
+<div class="flex flex-col md:flex-row justify-between items-center px-gutter max-w-container-max mx-auto">
+<div class="text-headline-md font-headline-md font-bold text-primary mb-md md:mb-0">RVCE Cryptography Lab</div>
+<div class="flex flex-wrap justify-center gap-md font-body-md text-body-md mb-md md:mb-0">
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Contact Research Team</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Institutional Access</a>
+</div>
+<div class="text-on-surface-variant font-body-md">© 2024 RVCE Cryptography Lab. All rights reserved.</div>
+</div>
+</footer>
+<script>
+        // Lenis Smooth Scroll
+        const lenis = new Lenis();
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // ScrollStack Logic
+        const container = document.getElementById('scroll-stack');
+        const items = document.querySelectorAll('.scroll-stack-item');
+        
+        const itemDistance = 100;
+        const itemScale = 0.03;
+        const itemStackDistance = 40;
+        const baseScale = 0.9;
+
+        // Set container height based on number of items
+        container.style.height = `${(items.length - 1) * 100 + 100}vh`;
+
+        function updateStack() {
+            const scrollY = window.scrollY;
+            const containerTop = container.offsetTop;
+            const containerHeight = container.offsetHeight;
+            const viewportHeight = window.innerHeight;
+
+            items.forEach((item, index) => {
+                const itemOffset = index * (viewportHeight);
+                const relativeScroll = scrollY - containerTop - itemOffset;
+                
+                // Active range for item
+                const progress = Math.max(0, Math.min(1, (scrollY - containerTop) / (containerHeight - viewportHeight)));
+                const itemProgress = Math.max(0, Math.min(1, (scrollY - containerTop - (index * viewportHeight)) / viewportHeight));
+
+                // Calculate cumulative effects for stacking
+                const scrollOffset = scrollY - containerTop;
+                const activeIndex = Math.floor(scrollOffset / viewportHeight);
+                
+                if (index <= activeIndex) {
+                    // Item is stacked or currently active
+                    const stackIndex = activeIndex - index;
+                    const scale = baseScale - (stackIndex * itemScale);
+                    const yOffset = stackIndex * itemStackDistance;
+                    const opacity = 1 - (stackIndex * 0.1);
+                    
+                    item.style.transform = `scale(${scale}) translateY(${yOffset}px)`;
+                    item.style.opacity = opacity;
+                    item.style.zIndex = index;
+                } else {
+                    // Item is below the fold
+                    item.style.transform = `scale(1) translateY(0px)`;
+                    item.style.opacity = 1;
+                    item.style.zIndex = index;
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateStack);
+        updateStack(); // Initial call
+
+        // Scroll Reveal Implementation for other sections
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // DecryptedText Effect Simulation
+        const originalText = "Secure Authentication Reimagined";
+        const chars = "ABCDEF0123456789!@#$%^&*()_+";
+        let iteration = 0;
+        const decryptElement = document.getElementById('decrypt-text');
+
+        function decrypt() {
+            decryptElement.innerText = originalText
+                .split("")
+                .map((char, index) => {
+                    if(index < iteration) return originalText[index];
+                    if(char === " ") return " ";
+                    return chars[Math.floor(Math.random() * chars.length)];
+                })
+                .join("");
+
+            if(iteration < originalText.length) {
+                iteration += 1/3;
+                requestAnimationFrame(decrypt);
+            }
+        }
+        setTimeout(decrypt, 500);
+    </script>
+</body></html>

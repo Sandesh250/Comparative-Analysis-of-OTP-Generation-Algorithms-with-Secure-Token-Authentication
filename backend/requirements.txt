@@ -1,0 +1,7 @@
+Flask==3.1.1
+flask-cors==5.0.1
+pyotp==2.9.0
+PyJWT==2.10.1
+qrcode==8.0
+Pillow==11.2.1
+Werkzeug==3.1.3

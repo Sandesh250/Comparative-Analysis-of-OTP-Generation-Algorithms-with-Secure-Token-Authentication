@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600">
+  <defs>
+    <linearGradient id="feat4-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#9a3412" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="30" fill="url(#feat4-grad)"/>
+  <!-- Clipboard/Logs -->
+  <rect x="130" y="60" width="140" height="170" rx="10" fill="#ffffff"/>
+  <rect x="170" y="45" width="60" height="25" rx="5" fill="#f59e0b"/>
+  <!-- Lines in log -->
+  <line x1="160" y1="100" x2="240" y2="100" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+  <line x1="160" y1="130" x2="240" y2="130" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+  <line x1="160" y1="160" x2="210" y2="160" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>
+  
+  <text x="200" y="270" fill="#ffffff" font-family="'Geist', sans-serif" font-weight="bold" font-size="20" text-anchor="middle">AUDIT TRAILS</text>
+</svg>

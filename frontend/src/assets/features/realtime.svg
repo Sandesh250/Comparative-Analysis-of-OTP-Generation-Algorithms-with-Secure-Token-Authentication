@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="800" height="600">
+  <defs>
+    <linearGradient id="feat1-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="30" fill="url(#feat1-grad)"/>
+  <path d="M220 50 L140 160 h60 L180 250 L260 140 h-60 Z" fill="#ffffff" filter="drop-shadow(0 0 10px rgba(255,255,255,0.6))"/>
+  <text x="200" y="270" fill="#ffffff" font-family="'Geist', sans-serif" font-weight="bold" font-size="20" text-anchor="middle">REAL-TIME OTP</text>
+</svg>

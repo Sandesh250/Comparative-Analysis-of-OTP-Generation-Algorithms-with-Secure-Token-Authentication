@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="800" height="800">
+  <defs>
+    <linearGradient id="skey-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#451a03" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="40" fill="url(#skey-grad)"/>
+  
+  <!-- Key and chains -->
+  <path d="M120 200 h160 M280 200 v-20 h-20 M250 200 v-20 h-20" fill="none" stroke="#fcd34d" stroke-width="10" stroke-linecap="round"/>
+  <!-- Key head -->
+  <circle cx="120" cy="200" r="30" fill="none" stroke="#fcd34d" stroke-width="10"/>
+  
+  <circle cx="200" cy="140" r="12" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+  <circle cx="200" cy="260" r="12" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+  
+  <text x="200" y="340" fill="#ffffff" font-family="'Geist', sans-serif" font-weight="bold" font-size="24" text-anchor="middle" letter-spacing="2">S/KEY ENGINE</text>
+  <text x="200" y="365" fill="#fef08a" font-family="'Inter', sans-serif" font-size="14" text-anchor="middle" opacity="0.8">Reverse Hash Chain</text>
+</svg>
