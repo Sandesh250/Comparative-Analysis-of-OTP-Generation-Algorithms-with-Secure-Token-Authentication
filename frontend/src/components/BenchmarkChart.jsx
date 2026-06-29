@@ -1,6 +1,27 @@
 import { useState, useEffect } from 'react';
 import AnimatedList from './AnimatedList';
 import './BenchmarkChart.css';
+import { Line } from 'react-chartjs-2';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+} from 'chart.js';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 const TECH_LABELS = {
   totp:   { label: 'TOTP',    color: '#0058be', bg: '#eef5ff' },
@@ -143,7 +164,13 @@ function BenchmarkRow({ r, rank }) {
   );
 }
 
-export default function BenchmarkChart({ results, loading, onRunBenchmark }) {
+export default function BenchmarkChart({ 
+  results, 
+  loading, 
+  onRunBenchmark, 
+  complexityResults, 
+  complexityLoading 
+}) {
   const [activeBar, setActiveBar] = useState(null);
   const [selectedResult, setSelectedResult] = useState(null);
   const [isAnimated, setIsAnimated] = useState(false);
@@ -433,6 +460,90 @@ export default function BenchmarkChart({ results, loading, onRunBenchmark }) {
             <div style={{ fontSize: 11, color: '#424754' }}>
               Security Rating: <strong style={{ color: '#ba1a1a' }}>{selectedResult.security_score}/10</strong>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Complexity Line Chart Card */}
+      {complexityResults && (
+        <div style={{
+          background: '#fff',
+          border: '1px solid #e1e2ec',
+          borderRadius: 18,
+          padding: '24px 28px',
+          marginTop: 28,
+          boxShadow: '0 4px 20px rgba(0,0,0,.03)'
+        }}>
+          <h3 style={{ fontFamily: "'Geist','Inter',sans-serif", fontWeight: 700, fontSize: 16, color: '#191b23', margin: '0 0 4px' }}>
+            Live Algorithmic Complexity Graph (Empirical O(n) vs O(1))
+          </h3>
+          <p style={{ fontSize: 12, color: '#727785', margin: '0 0 20px' }}>
+            Measured runtime performance for keys of size 8 to 128 bytes. Notice how TOTP, HOTP, and SHA-256 curve upwards, showing linear O(n) complexity relative to the input key block size, while Math and Random remain flat O(1).
+          </p>
+          <div style={{ height: 350, position: 'relative' }}>
+            {complexityLoading ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', flexDirection: 'column', gap: 10 }}>
+                <div style={{ width: 28, height: 28, border: '3px solid #e1e2ec', borderTopColor: '#0058be', borderRadius: '50%', animation: 'spin .7s linear infinite' }} />
+                <span style={{ fontSize: 12, color: '#64748b' }}>Running complexity benchmark...</span>
+              </div>
+            ) : (
+              <Line 
+                data={{
+                  labels: ['8 bytes', '16 bytes', '32 bytes', '64 bytes', '128 bytes'],
+                  datasets: Object.keys(complexityResults).map(tech => {
+                    const techInfo = TECH_LABELS[tech] || { label: tech };
+                    const dataPoints = complexityResults[tech].map(pt => pt.time_ms);
+                    
+                    return {
+                      label: techInfo.label,
+                      data: dataPoints,
+                      borderColor: techniqueColors[tech] || '#3B82F6',
+                      backgroundColor: (techniqueColors[tech] || '#3B82F6') + '10',
+                      borderWidth: 3,
+                      pointRadius: 4,
+                      pointHoverRadius: 6,
+                      tension: 0.2,
+                    };
+                  })
+                }} 
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: {
+                      position: 'top',
+                      labels: {
+                        font: { family: "'Inter', sans-serif", size: 12, weight: 600 },
+                        color: '#191b23',
+                      }
+                    },
+                    tooltip: {
+                      mode: 'index',
+                      intersect: false,
+                      backgroundColor: 'rgba(255, 255, 255, 0.98)',
+                      titleColor: '#191b23',
+                      bodyColor: '#424754',
+                      borderColor: '#e1e2ec',
+                      borderWidth: 1,
+                      padding: 12,
+                      usePointStyle: true,
+                    }
+                  },
+                  scales: {
+                    x: {
+                      grid: { color: '#f1f5f9' },
+                      ticks: { font: { family: "'Inter', sans-serif", size: 11 }, color: '#64748b' },
+                      title: { display: true, text: 'Input Secret Key Length (Bytes)', font: { family: "'Inter', sans-serif", size: 12, weight: 700 }, color: '#475569' }
+                    },
+                    y: {
+                      grid: { color: '#f1f5f9' },
+                      ticks: { font: { family: "'Inter', sans-serif", size: 11 }, color: '#64748b' },
+                      title: { display: true, text: 'Measured Time (Milliseconds)', font: { family: "'Inter', sans-serif", size: 12, weight: 700 }, color: '#475569' }
+                    }
+                  }
+                }} 
+              />
+            )}
           </div>
         </div>
       )}

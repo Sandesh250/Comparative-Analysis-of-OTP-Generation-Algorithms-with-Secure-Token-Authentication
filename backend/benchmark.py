@@ -134,6 +134,53 @@ def run_single_benchmark(technique, secret, iterations=1000):
         'complexity': get_complexity(technique),
         'security_score': get_security_score(technique)
     }
+def run_complexity_benchmark(iterations=100):
+    """
+    Run each algorithm with increasing key lengths (8, 16, 32, 64, 128 bytes)
+    to measure empirical time complexity.
+    """
+    import random
+    results = {}
+    techniques = ['totp', 'hotp', 'math', 'sha256', 'skey', 'random']
+    key_lengths = [8, 16, 32, 64, 128]
+    b32_chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+
+    for tech in techniques:
+        results[tech] = []
+
+    for length in key_lengths:
+        # Generate a valid base32 string of this length
+        secret_b32 = "".join(random.choice(b32_chars) for _ in range(length))
+
+        for tech in techniques:
+            times = []
+            for i in range(iterations):
+                start = time.perf_counter()
+                
+                if tech == 'totp':
+                    generate_totp(secret_b32)
+                elif tech == 'hotp':
+                    generate_hotp(secret_b32, i)
+                elif tech == 'math':
+                    generate_math_otp(secret_b32)
+                elif tech == 'sha256':
+                    generate_sha256_otp(secret_b32)
+                elif tech == 'skey':
+                    generate_skey_chain(secret_b32, 10)
+                elif tech == 'random':
+                    generate_random_otp()
+
+                end = time.perf_counter()
+                times.append((end - start) * 1000)
+
+            avg_time = sum(times) / len(times)
+            results[tech].append({
+                'key_length': length,
+                'time_ms': round(avg_time, 5)
+            })
+
+    return results
+
 
 
 if __name__ == '__main__':

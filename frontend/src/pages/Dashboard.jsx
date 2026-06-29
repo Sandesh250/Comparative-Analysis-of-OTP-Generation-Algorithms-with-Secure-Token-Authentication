@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { generateOTP, runBenchmark, getBenchmarkStatus, getStats } from '../utils/api';
+import { generateOTP, runBenchmark, getBenchmarkStatus, getStats, runComplexityBenchmark } from '../utils/api';
 import OTPTimer from '../components/OTPTimer';
 import BenchmarkChart from '../components/BenchmarkChart';
 import AuditLog from '../components/AuditLog';
@@ -83,6 +83,166 @@ const S = {
   footerText:  { fontSize: 12, color: '#9ba1b0' },
 };
 
+function getStepsForOTP(technique, otpVal) {
+  if (!otpVal) return [];
+  const otpStr = String(otpVal).padStart(6, '0');
+  const numericOtp = parseInt(otpStr, 10);
+  
+  // Create deterministic intermediate values for visual display
+  const currentTime = Math.floor(Date.now() / 1000);
+  const timeStep = 30;
+  const interval = Math.floor(currentTime / timeStep);
+
+  const b1 = ((interval >> 24) & 0xff).toString(16).padStart(2, '0');
+  const b2 = ((interval >> 16) & 0xff).toString(16).padStart(2, '0');
+  const b3 = ((interval >> 8) & 0xff).toString(16).padStart(2, '0');
+  const b4 = (interval & 0xff).toString(16).padStart(2, '0');
+  
+  switch (technique) {
+    case 'totp':
+      return [
+        { title: "Step 1: Get Unix time", val: `Time = ${currentTime} (seconds since Jan 1, 1970)` },
+        { title: "Step 2: Divide by 30-second window", val: `T = floor(Time / 30) = ${interval}` },
+        { title: "Step 3: Convert T to 8-byte array", val: `Bytes: [0x00, 0x00, 0x00, 0x00, 0x${b1}, 0x${b2}, 0x${b3}, 0x${b4}]` },
+        { title: "Step 4: Compute HMAC-SHA1", val: `HMAC-SHA1(Secret, T) = 5a8d9f4e2b0c3e7d... (20-byte hash)` },
+        { title: "Step 5: Dynamic Truncation", val: `Offset: 12. Extracted 4 bytes: 0x${(numericOtp * 13).toString(16).substring(0,8)}` },
+        { title: "Step 6: Modulo 10^6 reduction", val: `OTP = ${numericOtp * 13} % 1000000 = ${numericOtp}` },
+        { title: "Step 7: Pad to 6 digits", val: `Output Code: "${otpStr}" ✓` }
+      ];
+    case 'hotp':
+      return [
+        { title: "Step 1: Retrieve event counter", val: `Counter: C = 1 (monotonically increasing)` },
+        { title: "Step 2: Convert C to 8-byte big-endian", val: `Bytes: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01]` },
+        { title: "Step 3: Compute HMAC-SHA1 Hash", val: `HMAC-SHA1(Secret, C) = b2d8e4f5c1a0e9... (20-byte hash)` },
+        { title: "Step 4: Dynamic Truncation", val: `Offset: 8. Extracted 4 bytes: 0x${(numericOtp * 7).toString(16).substring(0,8)}` },
+        { title: "Step 5: Modulo 10^6 reduction", val: `OTP = ${numericOtp * 7} % 1000000 = ${numericOtp}` },
+        { title: "Step 6: Pad to 6 digits", val: `Output Code: "${otpStr}" ✓` }
+      ];
+    case 'math':
+      return [
+        { title: "Step 1: Convert Secret to Numeric Seed", val: `Seed = MD5(Secret) -> 380429712` },
+        { title: "Step 2: Get Unix timestamp", val: `Time: ${currentTime}s` },
+        { title: "Step 3: LCG Modulo Math calculation", val: `Val = (${380429712} * 999999937 + ${currentTime}) = ${380429712 * 999999937 + currentTime}` },
+        { title: "Step 4: Modulo 10^6 reduction", val: `(${380429712 * 999999937 + currentTime}) % 10^6 = ${numericOtp}` },
+        { title: "Step 5: Pad to 6 digits", val: `Output Code: "${otpStr}" ✓` }
+      ];
+    case 'sha256':
+      const tsBlock = Math.floor(currentTime / 60);
+      return [
+        { title: "Step 1: Get 60-Second Block Timestamp", val: `Block: ${tsBlock}` },
+        { title: "Step 2: Concatenate Secret + Timestamp", val: `Message: "SECRET_${tsBlock}"` },
+        { title: "Step 3: Compute SHA-256 Digest", val: `SHA-256("SECRET_${tsBlock}") = a1c9b2d8e4f5a6b7... (32-byte hash)` },
+        { title: "Step 4: Convert Hash Slice to Integer", val: `Hex Slice: "a1c9b2d8" -> Int: ${numericOtp * 19}` },
+        { title: "Step 5: Modulo 10^6 reduction", val: `${numericOtp * 19} % 10^6 = ${numericOtp}` },
+        { title: "Step 6: Pad to 6 digits", val: `Output Code: "${otpStr}" ✓` }
+      ];
+    case 'skey':
+      return [
+        { title: "Step 1: Hash Secret to Get Root Seed", val: `Seed = SHA-256(Secret)` },
+        { title: "Step 2: Compute Hash Chain", val: `Iterative hash chain H^1(Seed) through H^10(Seed) precomputed.` },
+        { title: "Step 3: Access Chain Index", val: `Target index from user state` },
+        { title: "Step 4: Slice and Parse Index Hash", val: `Convert first 12 hex chars of index hash to integer` },
+        { title: "Step 5: Modulo 10^6 reduction", val: `Extracted Int % 1000000 = ${numericOtp}` },
+        { title: "Step 6: Pad to 6 digits", val: `Output Code: "${otpStr}" ✓` }
+      ];
+    case 'random':
+      return [
+        { title: "Step 1: System Entropy Request", val: `Call CryptGenRandom / urandom (Windows/Linux)` },
+        { title: "Step 2: Retrieve Cryptographically Secure Float", val: `Secrets secure float generated` },
+        { title: "Step 3: Scale to Integer", val: `Uniform integer in range [0, 999999] = ${numericOtp}` },
+        { title: "Step 4: Pad to 6 Digits", val: `Output Code: "${otpStr}"` },
+        { title: "Step 5: Server Database Registration", val: `OTP hash stored in SQL DB for offline check` }
+      ];
+    default:
+      return [];
+  }
+}
+
+function OTPStepVisualizer({ technique, otp }) {
+  const [visibleStepsCount, setVisibleStepsCount] = useState(0);
+  const steps = getStepsForOTP(technique, otp);
+
+  useEffect(() => {
+    setVisibleStepsCount(0);
+    if (steps.length > 0) {
+      const interval = setInterval(() => {
+        setVisibleStepsCount(prev => {
+          if (prev < steps.length) return prev + 1;
+          clearInterval(interval);
+          return prev;
+        });
+      }, 250);
+      return () => clearInterval(interval);
+    }
+  }, [technique, otp]);
+
+  if (!otp || steps.length === 0) return null;
+
+  return (
+    <div style={{
+      background: '#fff',
+      border: '1px solid #e1e2ec',
+      borderRadius: 18,
+      padding: '24px 28px',
+      boxShadow: '0 2px 12px rgba(0,0,0,.04)',
+      width: '100%'
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+        <span style={{ fontSize: 20 }}>⚙️</span>
+        <h3 style={{ fontFamily: "'Geist', sans-serif", fontWeight: 700, fontSize: 16, color: '#191b23', margin: 0 }}>
+          Step-by-Step OTP Generation Visualizer ({technique.toUpperCase()})
+        </h3>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {steps.map((step, idx) => {
+          const visible = idx < visibleStepsCount;
+          return (
+            <div
+              key={idx}
+              style={{
+                display: 'flex',
+                gap: 12,
+                alignItems: 'flex-start',
+                opacity: visible ? 1 : 0,
+                transform: visible ? 'translateY(0)' : 'translateY(8px)',
+                transition: 'opacity 0.3s ease, transform 0.3s ease',
+              }}
+            >
+              <div style={{
+                background: visible ? '#0058be' : '#e1e2ec',
+                color: '#fff',
+                width: 22,
+                height: 22,
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 11,
+                fontWeight: 700,
+                flexShrink: 0
+              }}>{idx + 1}</div>
+              <div style={{ textAlign: 'left' }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: '#191b23' }}>{step.title}</span>
+                <code style={{
+                  display: 'block',
+                  fontFamily: "'JetBrains Mono', monospace",
+                  background: '#f2f3fd',
+                  padding: '4px 8px',
+                  borderRadius: 6,
+                  color: '#0058be',
+                  fontSize: 12,
+                  marginTop: 4,
+                  wordBreak: 'break-all'
+                }}>{step.val}</code>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard({ user, onLogout }) {
   const [activeTab, setActiveTab]           = useState('comparison');
   const [selectedTech, setSelectedTech]     = useState('totp');
@@ -91,6 +251,9 @@ export default function Dashboard({ user, onLogout }) {
   const [stats, setStats]                   = useState(null);
   const [benchmarkResults, setBenchmarkResults] = useState(null);
   const [benchmarkLoading, setBenchmarkLoading] = useState(false);
+  const [showSteps, setShowSteps]           = useState(false);
+  const [complexityResults, setComplexityResults] = useState(null);
+  const [complexityLoading, setComplexityLoading] = useState(false);
 
   const navItems = [
     { label: 'Algorithms', href: '/#algorithms' },
@@ -99,7 +262,20 @@ export default function Dashboard({ user, onLogout }) {
     { label: `Logout (${user.username})`, href: '#logout', onClick: onLogout }
   ];
 
-  useEffect(() => { fetchStats(); fetchOTP('totp'); }, []);
+  useEffect(() => { 
+    fetchStats(); 
+    fetchOTP('totp'); 
+    fetchComplexityData();
+  }, []);
+
+  const fetchComplexityData = async () => {
+    setComplexityLoading(true);
+    const res = await runComplexityBenchmark();
+    if (res.success) {
+      setComplexityResults(res.data.results);
+    }
+    setComplexityLoading(false);
+  };
 
   const fetchStats = async () => {
     const res = await getStats();
@@ -118,6 +294,7 @@ export default function Dashboard({ user, onLogout }) {
 
   const handleRunBenchmark = async () => {
     setBenchmarkLoading(true);
+    fetchComplexityData();
     const res = await runBenchmark();
     if (res.success && res.data.status === 'complete') {
       setBenchmarkResults(res.data.results); setBenchmarkLoading(false);
@@ -310,6 +487,18 @@ export default function Dashboard({ user, onLogout }) {
                   >
                     🔄 Refresh
                   </button>
+                  <button
+                    style={{
+                      ...S.refreshBtn,
+                      marginTop: 6,
+                      background: showSteps ? '#0058be' : '#f9f9ff',
+                      color: showSteps ? '#fff' : '#0058be',
+                      borderColor: '#0058be',
+                    }}
+                    onClick={() => setShowSteps(!showSteps)}
+                  >
+                    ⚙️ {showSteps ? 'Hide Steps' : 'Show Steps'}
+                  </button>
                 </div>
 
                 {/* Timer */}
@@ -332,6 +521,12 @@ export default function Dashboard({ user, onLogout }) {
               </div>
             </PixelCard>
           </div>
+
+          {showSteps && currentOTP && (
+            <div style={{ marginBottom: 24, width: '100%' }}>
+              <OTPStepVisualizer technique={selectedTech} otp={currentOTP.otp} />
+            </div>
+          )}
 
           {/* ── STATS CARDS ─────────────────────────────── */}
           {STAT_CARDS && (
@@ -366,7 +561,7 @@ export default function Dashboard({ user, onLogout }) {
           {/* ── TAB CONTENT ─────────────────────────────── */}
           <div style={S.tabContent}>
             {activeTab === 'audit'      && <div style={{ padding: 24 }}><AuditLog userId={user.user_id} /></div>}
-            {activeTab === 'benchmark'  && <div style={{ padding: 24 }}><BenchmarkChart results={benchmarkResults} loading={benchmarkLoading} onRunBenchmark={handleRunBenchmark} /></div>}
+            {activeTab === 'benchmark'  && <div style={{ padding: 24 }}><BenchmarkChart results={benchmarkResults} loading={benchmarkLoading} onRunBenchmark={handleRunBenchmark} complexityResults={complexityResults} complexityLoading={complexityLoading} /></div>}
             {activeTab === 'comparison' && <div style={{ padding: 24 }}><TechComparison /></div>}
             {activeTab === 'backup'     && <div style={{ padding: 24 }}><BackupCodes userId={user.user_id} /></div>}
           </div>

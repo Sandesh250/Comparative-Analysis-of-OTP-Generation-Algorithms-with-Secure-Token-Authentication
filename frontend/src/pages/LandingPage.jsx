@@ -269,7 +269,7 @@ export default function LandingPage() {
           items={[
             { label: 'Algorithms', href: '#algorithms' },
             { label: 'Features', href: '#features' },
-            { label: 'Research', href: '#research' },
+            { label: 'Documentation', href: '/documentation' },
             { label: 'Dashboard', href: '/dashboard' }
           ]}
         />
@@ -412,7 +412,7 @@ export default function LandingPage() {
                 </a>
               ))}
             </div>
-            <span style={S.footCopy}>© 2024 RVCE Cryptography Lab</span>
+            <span style={S.footCopy}>© 2026 RVCE Cryptography Lab</span>
           </div>
         </footer>
       </div>

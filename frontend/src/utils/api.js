@@ -5,7 +5,7 @@
  * JWT token is stored in module-level variable (NOT localStorage) for security.
  */
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 // JWT token stored in memory only — cleared on page refresh (more secure than localStorage)
 let authToken = null;
@@ -98,6 +98,10 @@ export async function runBenchmark() {
 
 export async function getBenchmarkStatus() {
   return apiFetch('/benchmark/status');
+}
+
+export async function runComplexityBenchmark() {
+  return apiFetch('/benchmark/complexity');
 }
 
 // ─── Dashboard API ───────────────────────────────────────────

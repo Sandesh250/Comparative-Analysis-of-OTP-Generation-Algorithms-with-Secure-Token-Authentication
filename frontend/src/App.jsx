@@ -5,6 +5,7 @@ import Register from './pages/Register';
 import Login from './pages/Login';
 import OTPPage from './pages/OTPPage';
 import Dashboard from './pages/Dashboard';
+import Documentation from './pages/Documentation';
 import { setToken, clearToken } from './utils/api';
 import './App.css';
 
@@ -62,6 +63,10 @@ export default function App() {
           element={
             user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/login" replace />
           } 
+        />
+        <Route 
+          path="/documentation" 
+          element={<Documentation user={user} onLogout={handleLogout} />} 
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

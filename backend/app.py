@@ -44,7 +44,7 @@ from otp_engine import (
     get_technique_info, get_all_techniques_info,
     SKEY_CHAIN_LENGTH
 )
-from benchmark import run_benchmark
+from benchmark import run_benchmark, run_complexity_benchmark
 from jwt_manager import create_token, verify_token, token_required, get_token_hash
 from rate_limiter import check_rate_limit, record_failure, record_success, get_max_attempts
 
@@ -560,6 +560,17 @@ def benchmark_status(current_user):
         return api_response(False, message="No benchmark running", status_code=404)
 
     return api_response(True, result, f"Benchmark status: {result.get('status', 'unknown')}")
+
+
+@app.route('/api/benchmark/complexity', methods=['GET'])
+@token_required
+def complexity_benchmark_route(current_user):
+    """Run complexity benchmark (100 iterations per key length per algorithm)."""
+    try:
+        results = run_complexity_benchmark(iterations=100)
+        return api_response(True, {'results': results}, "Complexity benchmark completed successfully")
+    except Exception as e:
+        return api_response(False, message=f"Complexity benchmark failed: {str(e)}", status_code=500)
 
 
 # ═══════════════════════════════════════════════════════════════════
