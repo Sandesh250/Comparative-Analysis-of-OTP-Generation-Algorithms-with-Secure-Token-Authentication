@@ -13,6 +13,7 @@ API Response Format:
 }
 """
 
+import os
 import time
 import hashlib
 import io
@@ -52,7 +53,11 @@ from rate_limiter import check_rate_limit, record_failure, record_success, get_m
 # ─── Flask App Setup ──────────────────────────────────────────────
 
 app = Flask(__name__)
-CORS(app, resources={r"/api/*": {"origins": "*"}})
+
+# In production set CORS_ORIGINS env var to your Vercel frontend URL
+# e.g. "https://your-app.vercel.app"
+cors_origins = os.environ.get('CORS_ORIGINS', '*')
+CORS(app, resources={r"/api/*": {"origins": cors_origins}})
 
 # Initialize database on startup
 init_db()
