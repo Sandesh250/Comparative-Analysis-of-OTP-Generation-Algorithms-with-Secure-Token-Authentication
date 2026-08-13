@@ -54,10 +54,20 @@ from rate_limiter import check_rate_limit, record_failure, record_success, get_m
 
 app = Flask(__name__)
 
-# In production set CORS_ORIGINS env var to your Vercel frontend URL
-# e.g. "https://your-app.vercel.app"
-cors_origins = os.environ.get('CORS_ORIGINS', '*')
-CORS(app, resources={r"/api/*": {"origins": cors_origins}})
+# CORS — allow Vercel frontend + any explicitly set origins
+# CORS_ORIGINS can be a comma-separated list of origins, or '*'
+_raw_origins = os.environ.get('CORS_ORIGINS', '*')
+if _raw_origins == '*':
+    cors_origins = '*'
+else:
+    # Strip trailing slashes from each origin
+    cors_origins = [o.strip().rstrip('/') for o in _raw_origins.split(',')]
+
+CORS(app, resources={r"/api/*": {
+    "origins": cors_origins,
+    "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    "allow_headers": ["Content-Type", "Authorization"]
+}})
 
 # Initialize database on startup
 init_db()
